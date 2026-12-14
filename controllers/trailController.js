@@ -1,50 +1,62 @@
-const mongoose = require ('mongoose');
+const { HttpError } = require('../middlewares/errors');
 const trailService = require('../services/trailService');
 
-async function list(req, res){
-    const trails = await 
-    trailService.listTrails();
-    res.json(trails);
+const DIFFICULTIES = ['easy', 'medium', 'hard'];
+
+function readTrailBody(body, partial) {
+  const { name, region, difficulty, lengthKm, description } = body ?? {};
+  const data = {};
+
+  if (name !== undefined || !partial) {
+    if (typeof name !== 'string' || name.trim() === '') throw new HttpError(400, 'name is required');
+    data.name = name.trim();
+  }
+  if (region !== undefined || !partial) {
+    if (typeof region !== 'string' || region.trim() === '') throw new HttpError(400, 'region is required');
+    data.region = region.trim();
+  }
+  if (difficulty !== undefined || !partial) {
+    if (!DIFFICULTIES.includes(difficulty)) throw new HttpError(400, 'difficulty must be easy, medium or hard');
+    data.difficulty = difficulty;
+  }
+  if (lengthKm !== undefined) {
+    if (typeof lengthKm !== 'number' || lengthKm <= 0) throw new HttpError(400, 'lengthKm must be a positive number');
+    data.lengthKm = lengthKm;
+  }
+  if (description !== undefined) {
+    if (typeof description !== 'string') throw new HttpError(400, 'description must be text');
+    data.description = description;
+  }
+  if (partial && Object.keys(data).length === 0) throw new HttpError(400, 'Nothing to update');
+  return data;
 }
+
+async function list(req, res) {
+  res.json(await trailService.listTrails(req.query));
+}
+
 async function getOne(req, res) {
-  if (!mongoose.isValidObjectId(req.params.id)) {
-    return res.status(400).json({ error: 'Invalid id' });
-  }
-  const trail = await trailService.getTrail(req.params.id);
-  if (!trail) return res.status(404).json({ error: 'Trail not found' });
-  res.json(trail);
+  res.json(await trailService.getTrail(req.params.id, req.user));
 }
 
-
-
-//post
-async function create(req, res){
-    const trail = await
-    trailService.createTrail(req.body);
-    res.status(201).json(trail);
+async function create(req, res) {
+  const data = readTrailBody(req.body, false);
+  const trail = await trailService.createTrail(data, req.user.id);
+  res.status(201).json(trail);
 }
 
-//patch
-async function update(req, res){
-    if (!mongoose.isValidObjectId(req.params.id)){
-        return res.status(400).json({error: 'Invalid id'});
-
-    }
-
-    const trail = await
-    trailService.updateTrail(req.parms.id, req.body);
-    if(!trail)return res.status(404).json({error: 'Trail not found' });
-    res.json(trail);
+async function update(req, res) {
+  const data = readTrailBody(req.body, true);
+  res.json(await trailService.updateTrail(req.params.id, req.user, data));
 }
 
-//delete
+async function approve(req, res) {
+  res.json(await trailService.approveTrail(req.params.id, req.user));
+}
+
 async function remove(req, res) {
-  if (!mongoose.isValidObjectId(req.params.id)) {
-    return res.status(400).json({ error: 'Invalid id' });
-  }
-  const trail = await trailService.deleteTrail(req.params.id);
-  if (!trail) return res.status(404).json({ error: 'Trail not found' });
+  await trailService.deleteTrail(req.params.id, req.user);
   res.status(204).end();
 }
 
-module.exports = { list, getOne, create, update, remove };
+module.exports = { list, getOne, create, update, approve, remove };
