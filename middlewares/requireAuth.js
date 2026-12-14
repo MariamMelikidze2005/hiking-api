@@ -1,10 +1,12 @@
 const { HttpError } = require('./errors');
 
 function requireAuth(req, res, next) {
-  const id = req.get('x-user-id');
-  if (!id) throw new HttpError(401, 'Login required');
-  req.user = { id, role: req.get('x-user-role') ?? 'user' };
+
+  
+  if (!req.session.user)throw new HttpError(401, 'Login requires');
+  req.user = req.session.user;
   next();
+
 }
 
 module.exports = requireAuth;
