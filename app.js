@@ -3,6 +3,7 @@ const session = require('express-session');
 const connectDB = require('./config/db');
 const trailsRouter = require('./routes/trails');
 const authRouter = require('./routes/auth');
+const reviewsRouter = require('./routes/reviews');
 const { notFound, errorHandler } = require('./middlewares/errors');
 
 const app = express();
@@ -22,6 +23,7 @@ app.get('/health', (req, res) => {
 
 app.use('/api/auth', authRouter);
 app.use('/api/trails', trailsRouter);
+app.use('/api/reviews', reviewsRouter);
 
 app.use(notFound);
 app.use(errorHandler);

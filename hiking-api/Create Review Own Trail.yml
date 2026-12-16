@@ -1,0 +1,23 @@
+info:
+  name: Create Review Own Trail
+  type: http
+  seq: 18
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/trails/6b1c12a6c6c523911b08a3f7/reviews"
+  body:
+    type: json
+    data: |-
+      {
+        "rating": 4,
+        "comment": "Long but beautiful route."
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
