@@ -3,7 +3,7 @@ const authController = require('../controllers/authController');
 
 const requireAuth = require('../middlewares/requireAuth');
 
-const route = express.Router();
+const router = express.Router();
 
 router.post('/register',authController.register);
 router.post('/login',authController.login);

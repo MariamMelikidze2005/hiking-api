@@ -1,0 +1,27 @@
+info:
+  name: Create Trail
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/trails"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Okatse Canyon",
+        "region": "Imereti",
+        "difficulty": "easy",
+        "lengthKm": 5,
+        "status": "approved",
+        "author": "6b1c1300c6c523911b08a3fc"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
