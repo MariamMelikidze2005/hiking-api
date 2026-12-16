@@ -2,25 +2,25 @@ const {HttpError} = require('../middlewares/errors');
 const authService = require('../services/authService');
 
 
-function readtext(value, filed){
+function readText(value, filed){
     if(typeof value !== 'string' || value.trim() === '') throw new HttpError(400, `${filed} is required`);
     return value.trim();
 }
 
 async function register(req, res){
     const name = readtext(req.body?.name,'name');
-    const email = readText(req.body?.email, 'email').toLowCase();
+    const email = readText(req.body?.email, 'email').toLowerCase();
     const password =  readText(req.body?.password, 'password');
     if (password.length < 8)throw new HttpError(400, 'password must be at least 8 symbol');
     const user = await
     authService.register(name, email, password);
-    req.sesion.user = {id:user.id, role:user.role};
+    req.session.user = {id:user.id, role:user.role};
     res.status(201).json(user);
 
 }
 
 async function login(req, res){
-    const email = readTest(req.body?.email, 'email').toLowCase();
+    const email = readTest(req.body?.email, 'email').toLowerCase();
     const password = readText(req.body?.password, 'password');
 
     const user = await 
