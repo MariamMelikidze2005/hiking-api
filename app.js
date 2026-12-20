@@ -4,6 +4,7 @@ const connectDB = require('./config/db');
 const trailsRouter = require('./routes/trails');
 const authRouter = require('./routes/auth');
 const reviewsRouter = require('./routes/reviews');
+const hikesRouter = require('./routes/hikes');
 const { notFound, errorHandler } = require('./middlewares/errors');
 
 const app = express();
@@ -24,6 +25,7 @@ app.get('/health', (req, res) => {
 app.use('/api/auth', authRouter);
 app.use('/api/trails', trailsRouter);
 app.use('/api/reviews', reviewsRouter);
+app.use('/api/hikes', hikesRouter);
 
 app.use(notFound);
 app.use(errorHandler);
