@@ -1,0 +1,25 @@
+info:
+  name: Create Hike
+  type: http
+  seq: 21
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/hikes"
+  body:
+    type: json
+    data: |-
+      {
+        "trail": "6b1c12a6c6c523911b08a3f7",
+        "date": "2027-07-20T08:00",
+        "maxPeople": 1,
+        "description": "Test hike"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

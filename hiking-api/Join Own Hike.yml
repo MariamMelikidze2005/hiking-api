@@ -1,0 +1,16 @@
+info:
+  name: Join Own Hike
+  type: http
+  seq: 24
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/hikes/6b281aa4999403ae2fd22698/join"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
