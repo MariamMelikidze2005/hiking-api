@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Hiking Georgia - Live hikes</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 700px; margin: 40px auto; background: #f4f7f4; }
+    h1 { color: #2e5e3e; }
+    .box { background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px; }
+    .hike { background: white; padding: 15px; border-radius: 8px; margin-bottom: 10px; }
+    .count { font-size: 22px; font-weight: bold; color: #2e5e3e; }
+    button { padding: 6px 12px; margin-right: 5px; cursor: pointer; }
+    .notification { background: #fff3cd; border: 1px solid #e0c060; padding: 10px; border-radius: 8px; margin-bottom: 8px; }
+    .error { color: #b00020; }
+  </style>
+</head>
+<body>
+  <h1>Upcoming hikes</h1>
+
+  <div class="box">
+    <input id="email" placeholder="email">
+    <input id="password" type="password" placeholder="password">
+    <button id="loginButton">Log in</button>
+    <span id="who">Not logged in</span>
+  </div>
+
+  <div id="notifications"></div>
+  <p id="error" class="error"></p>
+  <div id="hikes"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+
+    function showNotification(text) {
+      const div = document.createElement('div');
+      div.className = 'notification';
+      div.textContent = '🔔 ' + text;
+      document.getElementById('notifications').appendChild(div);
+      setTimeout(function () {
+        div.remove();
+      }, 8000);
+    }
+
+    function showError(text) {
+      document.getElementById('error').textContent = text;
+    }
+
+    async function sendAction(hikeId, action) {
+      showError('');
+      const response = await fetch('/api/hikes/' + hikeId + '/' + action, { method: 'POST' });
+      if (!response.ok) {
+        const body = await response.json();
+        showError(body.error);
+      }
+    }
+
+    async function loadHikes() {
+      const response = await fetch('/api/hikes');
+      const hikes = await response.json();
+      const container = document.getElementById('hikes');
+      container.innerHTML = '';
+
+      for (let i = 0; i < hikes.length; i++) {
+        const hike = hikes[i];
+
+        const div = document.createElement('div');
+        div.className = 'hike';
+
+        const title = document.createElement('h3');
+        title.textContent = hike.trail.name + ' (' + hike.trail.region + ')';
+        div.appendChild(title);
+
+        const info = document.createElement('p');
+        info.textContent = 'Date: ' + new Date(hike.date).toLocaleString() + ' | Guide: ' + hike.guide.name;
+        div.appendChild(info);
+
+        const count = document.createElement('p');
+        count.className = 'count';
+        count.id = 'count-' + hike._id;
+        count.textContent = hike.participants.length + '/' + hike.maxPeople;
+        div.appendChild(count);
+
+        const joinButton = document.createElement('button');
+        joinButton.textContent = 'Join';
+        joinButton.onclick = function () {
+          sendAction(hike._id, 'join');
+        };
+        div.appendChild(joinButton);
+
+        const leaveButton = document.createElement('button');
+        leaveButton.textContent = 'Leave';
+        leaveButton.onclick = function () {
+          sendAction(hike._id, 'leave');
+        };
+        div.appendChild(leaveButton);
+
+        container.appendChild(div);
+
+        socket.emit('watch-hike', hike._id);
+      }
+    }
+
+    async function showWhoIsLoggedIn() {
+      const response = await fetch('/api/auth/me');
+      if (response.ok) {
+        const user = await response.json();
+        document.getElementById('who').textContent = 'Logged in as ' + user.name + ' (' + user.role + ')';
+      }
+    }
+
+    document.getElementById('loginButton').onclick = async function () {
+      showError('');
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: document.getElementById('email').value,
+          password: document.getElementById('password').value,
+        }),
+      });
+      if (response.ok) {
+        location.reload();
+      } else {
+        const body = await response.json();
+        showError(body.error);
+      }
+    };
+
+    socket.on('hike-updated', function (data) {
+      const count = document.getElementById('count-' + data.hikeId);
+      if (count) {
+        count.textContent = data.participants + '/' + data.maxPeople;
+      }
+    });
+
+    socket.on('notification', function (data) {
+      showNotification(data.message);
+    });
+
+    showWhoIsLoggedIn();
+    loadHikes();
+  </script>
+</body>
+</html>

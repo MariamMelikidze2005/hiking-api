@@ -1,0 +1,16 @@
+info:
+  name: Delete Hike
+  type: http
+  seq: 27
+
+http:
+  method: DELETE
+  url: "{{baseUrl}}/api/hikes/6b28213a999403ae2fd2269a"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
